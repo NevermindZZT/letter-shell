@@ -990,7 +990,36 @@ static void shellParserParam(Shell *shell)
 
 
 /**
+ * @brief shell判断参数是否被双引号整体包裹
+ * 
+ * @param param 参数
+ * @return unsigned char 1 是 0 否
+ */
+static unsigned char shellParamIsQuoted(char *param)
+{
+    unsigned short length = strlen(param);
+    if (length < 2 || param[0] != '\"' || param[length - 1] != '\"')
+    {
+        return 0;
+    }
+    for (unsigned short i = 1; i < length - 1; i++)
+    {
+        if (param[i] == '\\' && i + 1 < length - 1)
+        {
+            i++;
+        }
+        else if (param[i] == '\"')
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+
+/**
  * @brief shell去除字符串参数头尾的双引号
+ *        仅当整个参数被双引号包裹时去除，参数中间的引号属于参数内容，原样保留
  * 
  * @param shell shell对象
  */
@@ -999,15 +1028,11 @@ static void shellRemoveParamQuotes(Shell *shell)
     unsigned short paramLength;
     for (unsigned short i = 0; i < shell->parser.paramCount; i++)
     {
-        if (shell->parser.param[i][0] == '\"')
+        if (shellParamIsQuoted(shell->parser.param[i]) != 0)
         {
-            shell->parser.param[i][0] = 0;
-            shell->parser.param[i] = &shell->parser.param[i][1];
-        }
-        paramLength = strlen(shell->parser.param[i]);
-        if (shell->parser.param[i][paramLength - 1] == '\"')
-        {
+            paramLength = strlen(shell->parser.param[i]);
             shell->parser.param[i][paramLength - 1] = 0;
+            shell->parser.param[i] = &shell->parser.param[i][1];
         }
     }
 }

@@ -221,8 +221,9 @@ static char* shellExtParseString(char *string)
 {
     char *p = string;
     unsigned short index = 0;
+    unsigned char quoted = (*string == '\"');
 
-    if (*string == '\"')
+    if (quoted)
     {
         p = ++string;
     }
@@ -234,9 +235,9 @@ static char* shellExtParseString(char *string)
             *(string + index) = shellExtParseChar(p);
             p++;
         }
-        else if (*p == '\"')
+        else if (*p == '\"' && quoted)
         {
-            *(string + index) = 0;
+            break;
         }
         else
         {
